@@ -1,0 +1,354 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HI JESSICA 💖</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Trebuchet MS", Arial, sans-serif;
+            background: linear-gradient(135deg, #0b1c2d, #ff2f92);
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+            color: #ffe6f0;
+        }
+
+        h1 {
+            margin-top: 30px;
+            font-size: 2.7em;
+            position: relative;
+            z-index: 10;
+            text-shadow: 2px 2px #000;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .buttons {
+            margin-top: 25px;
+            position: relative;
+            z-index: 10;
+        }
+
+        button {
+            padding: 14px 32px;
+            font-size: 1.1em;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+        }
+
+        #yesButton {
+            background: hotpink;
+            color: #0b1c2d;
+        }
+
+        #noButton {
+            background: #1e2f4f;
+            color: hotpink;
+            margin-left: 15px;
+        }
+
+        .envelope-container {
+            width: 260px;
+            margin: 50px auto;
+            display: none;
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        .envelope {
+            width: 100%;
+            height: 160px;
+            position: relative;
+        }
+
+        .body {
+            width: 100%;
+            height: 100%;
+            background: #0b1c2d;
+            border-radius: 6px;
+            border: 2px solid hotpink;
+        }
+
+        .flap {
+            width: 0;
+            height: 0;
+            border-left: 130px solid transparent;
+            border-right: 130px solid transparent;
+            border-bottom: 80px solid #0b1c2d;
+            position: absolute;
+            top: -80px;
+            transform-origin: top;
+            transition: 1s;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+        }
+
+        .letter {
+            width: 320px;
+            max-height: 340px;
+            background: #081624;
+            border: 2px solid hotpink;
+            border-radius: 16px;
+            padding: 20px;
+            position: absolute;
+            left: 50%;
+            top: 25px;
+            transform: translate(-50%, -170%);
+            opacity: 0;
+            transition: 1.6s;
+            overflow-y: auto;
+            font-size: 0.95em;
+            text-align: left;
+        }
+
+            .letter.show {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+
+        .cursor {
+            display: inline-block;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 50%, 100% {
+                opacity: 1;
+            }
+
+            25%, 75% {
+                opacity: 0;
+            }
+        }
+
+        .gif {
+            position: absolute;
+            width: 120px;
+            opacity: 0.85;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 18px;
+            animation: floatUp 6s linear infinite;
+        }
+
+        @keyframes floatUp {
+            from {
+                transform: translateY(0);
+                opacity: 0.7;
+            }
+
+            to {
+                transform: translateY(-120vh);
+                opacity: 0;
+            }
+        }
+
+        .music {
+            position: fixed;
+            bottom: 15px;
+            right: 15px;
+            background: hotpink;
+            color: #0b1c2d;
+            padding: 10px 14px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 20;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>
+        HI JESSICA 💖<br>
+        <span class="subtitle">Will you be my Valentine? hehehe xdxd</span>
+    </h1>
+
+    <div class="buttons">
+        <button id="yesButton">Yes 💕</button>
+        <button id="noButton">No 🙈</button>
+    </div>
+
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="body"></div>
+        </div>
+
+        <div class="letter" id="letter">
+            <div id="typeText"></div><span class="cursor">|</span>
+        </div>
+    </div>
+
+    <div id="gifContainer"></div>
+    <div class="music" id="musicToggle">🎵</div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_9f2c5aab84.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+const yesBtn = document.getElementById("yesButton");
+const noBtn = document.getElementById("noButton");
+const envelope = document.getElementById("envelope");
+const envelopeContainer = document.getElementById("envelopeContainer");
+const letter = document.getElementById("letter");
+const music = document.getElementById("bgMusic");
+const musicBtn = document.getElementById("musicToggle");
+const gifContainer = document.getElementById("gifContainer");
+
+/* All GIFs you sent, combined */
+const gifs = [
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXl5aWw2MzFsbmVpZWw2aThpYThyMTU1YzFmdmZydzB4Z2VsNW91diZlcD12MV9naWZzX3NlYXJjaCZjdD1n/bEVCtreTpsMqA/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXl5aWw2MzFsbmVpZWw2aThpYThyMTU1YzFmdmZydzB4Z2VsNW91diZlcD12MV9naWZzX3NlYXJjaCZjdD1n/ZcDUtrkh6r5VS/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExaXl5aWw2MzFsbmVpZWw2aThpYThyMTU1YzFmdmZydzB4Z2VsNW91diZlcD12MV9naWZzX3NlYXJjaCZjdD1n/W1qqdGdnQhR2JorbbQ/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3NWl1eHNkNDY4azJjZmhhcnpwdzY3eWt6cW85Y29kbTZ6YzVoMmg2MyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/E4fh1ppPGxNMDFClK2/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3eHVxOWY2cXQzbHgxOWUxYTV6a3E1emNrOXRsOGF5YnFyOTk1b3htMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/S6rXCwPhiN1edHbFLp/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3YWVhNnh0NW95Ym9ienM2MXRkMmw1NmJzaGp0ZzBhbjQ3aGo4NHFzMiZlcD12MV9naWZzX3NlYXJjaCZjdD1n/9sArW0IGxiPo2EVCQI/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3bjM3M3pkMW82YzdwdzhhbGxnaGtzM2tkODJxMXBqaGI2bzk1aGY1eCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/8X4YLeIRIe5YN7Aj8w/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MWR5Y3hkZmdzMWdwMzJoN3l4MjIyY3kyOWlrbDlyeWtxazh0amVmZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/hxvVQeYvV8Oo9YQnkj/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MWR5Y3hkZmdzMWdwMzJoN3l4MjIyY3kyOWlrbDlyeWtxazh0amVmZSZlcD12MV9naWZzX3NlYXJjaCZjdD1n/495RnULJ11s4iaazDi/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MDd0YzNxdzhqdDdmajZnenZucXJ4dHAzYXJvNno0N3JqYW5jemRheCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/PTDqrtdRCJCwbhmNot/giphy.gif",
+    "https://media.giphy.com/media/v1.Y2lkPWVjZjA1ZTQ3MDd0YzNxdzhqdDdmajZnenZucXJ4dHAzYXJvNno0N3JqYW5jemRheCZlcD12MV9naWZzX3NlYXJjaCZjdD1n/Nnqb7m1rkPZy4xo0O9/giphy.gif"
+];
+
+let gifObjs = [];
+
+function createBouncingGIFs() {
+    gifs.forEach(url => {
+        const img = document.createElement("img");
+        img.src = url;
+        img.className = "gif";
+        img.style.left = Math.random() * (window.innerWidth - 140) + "px";
+        img.style.top = Math.random() * (window.innerHeight - 140) + "px";
+        gifContainer.appendChild(img);
+
+        gifObjs.push({
+            el: img,
+            x: parseFloat(img.style.left),
+            y: parseFloat(img.style.top),
+            dx: (Math.random() - 0.5) * 3.5,
+            dy: (Math.random() - 0.5) * 3.5,
+            width: 120,
+            height: 120
+        });
+    });
+
+    requestAnimationFrame(moveGIFs);
+}
+
+function moveGIFs() {
+    for (let i = 0; i < gifObjs.length; i++) {
+        let g = gifObjs[i];
+
+        g.x += g.dx;
+        g.y += g.dy;
+
+        if (g.x < 0 || g.x > window.innerWidth - g.width) g.dx *= -1;
+        if (g.y < 0 || g.y > window.innerHeight - g.height) g.dy *= -1;
+
+        for (let j = i + 1; j < gifObjs.length; j++) {
+            let g2 = gifObjs[j];
+            if (g.x < g2.x + g2.width && g.x + g.width > g2.x &&
+                g.y < g2.y + g2.height && g.y + g.height > g2.y) {
+                [g.dx, g2.dx] = [g2.dx, g.dx];
+                [g.dy, g2.dy] = [g2.dy, g.dy];
+            }
+        }
+
+        g.el.style.left = g.x + "px";
+        g.el.style.top = g.y + "px";
+    }
+    requestAnimationFrame(moveGIFs);
+}
+
+/* Envelope + Letter + Typewriter */
+const message = `Hi, Jessica !!!
+
+Alam kong medyo early pa for this, pero I just wanna say na I’m really glad na nakilala kita these past two months.
+
+Kahit hindi tayo nag-valentine’s date, I appreciate the chance na kahit konti ay makilala ka.
+
+Hindi ko naman inaexpect anything. Gusto ko lang sabihin na I really respect and admire you.
+Sana sa mga susunod na days, kahit simple lang, we get to know each other more.
+
+Thanks din sa pagiging kind at sa mga smiles mo na nakakapagpasaya ng day ng ibang tao.
+
+— brennyboy malopit xdxd`;
+
+let i = 0;
+function startTyping() {
+    const el = document.getElementById("typeText");
+    const interval = setInterval(() => {
+        el.textContent += message[i];
+        i++;
+        if (i >= message.length) clearInterval(interval);
+        el.scrollTop = el.scrollHeight;
+    }, 35);
+}
+
+/* Hearts */
+function spawnHearts() {
+    setInterval(() => {
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = "💖";
+        heart.style.left = Math.random() * window.innerWidth + "px";
+        heart.style.bottom = "-20px";
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+    }, 700);
+}
+
+/* Button Events */
+yesBtn.onclick = () => {
+    document.querySelector(".buttons").style.display = "none";
+    envelopeContainer.style.display = "block";
+    music.play();
+    musicBtn.style.display = "block";
+    spawnHearts();
+    createBouncingGIFs();
+};
+
+musicBtn.onclick = () => {
+    if (music.paused) {
+        music.play();
+        musicBtn.textContent = "🎵";
+    } else {
+        music.pause();
+        musicBtn.textContent = "🔇";
+    }
+};
+
+envelope.onclick = () => {
+    envelope.classList.add("open");
+    setTimeout(() => {
+        letter.classList.add("show");
+        startTyping();
+    }, 800);
+};
+
+noBtn.onmouseover = () => {
+    noBtn.style.position = "absolute";
+    noBtn.style.left = Math.random() * (window.innerWidth - 120) + "px";
+    noBtn.style.top = Math.random() * (window.innerHeight - 60) + "px";
+};
+    </script>
+
+</body>
+</html>
